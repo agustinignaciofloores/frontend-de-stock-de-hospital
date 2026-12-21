@@ -108,9 +108,10 @@ async function cargarSelects() {
 
         const roles = await resRoles.json();
         const selectRol = document.getElementById('role_personal');
+        const rolesValidos = new Set(['admin', 'administrador', 'almacenero', 'cocinero', 'nutricionista']);
         if (selectRol) {
             selectRol.replaceChildren(new Option('Seleccionar rol', ''));
-            roles.filter((role) => normalizarTexto(role.nombre) !== 'paciente').forEach((role) => {
+            roles.filter((role) => rolesValidos.has(normalizarTexto(role.nombre))).forEach((role) => {
                 selectRol.add(new Option(role.nombre, role.id ?? role.id_rol));
             });
         }
@@ -129,9 +130,7 @@ async function cargarPersonal() {
             throw new Error(message);
         }
         const rows = await response.json();
-        personalList = Array.isArray(rows)
-            ? rows.filter((item) => item.rol_nombre !== 'paciente')
-            : [];
+        personalList = Array.isArray(rows) ? rows : [];
         actualizarTablaPersonal();
     } catch (error) {
         console.error(error);

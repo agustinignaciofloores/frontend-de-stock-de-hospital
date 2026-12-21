@@ -176,7 +176,11 @@
         }
 
         document.addEventListener('DOMContentLoaded', function() {
-            const usuario = localStorage.getItem('currentUser') || 'Almacenero';
+            let usuario = 'Almacenero';
+            try {
+                const sesion = JSON.parse(localStorage.getItem('usuarioLogueado'));
+                usuario = sesion?.nombre || sesion?.usuario || usuario;
+            } catch (_) {}
             document.getElementById('warehouseName').textContent = usuario;
         });
         // Función para agregar un nuevo producto al inventario

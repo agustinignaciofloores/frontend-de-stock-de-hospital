@@ -1,5 +1,4 @@
 let pacientes = [];
-let personasCatalogo = [];
 const API_URL = window.buildApiUrl('/api/pacientes');
 
 function escaparHTML(valor) {
@@ -9,82 +8,23 @@ function escaparHTML(valor) {
 }
 
 async function inicializarPacientes() {
-    await Promise.all([cargarSelectsPacientes(), cargarPacientes()]);
+    await Promise.all([cargarPatologiasSelect(), cargarPacientes()]);
 }
 
-function formatearPersonaLabel(persona) {
-    return `${persona.apellido}, ${persona.nombre} (DNI: ${persona.dni})`;
-}
-
-function normalizarTexto(valor) {
-    return String(valor || '').trim().toLowerCase();
-}
-
-function buscarPersonaEnCatalogo(valor) {
-    const texto = normalizarTexto(valor);
-    if (!texto) return null;
-
-    const coincidenciasExactas = personasCatalogo.filter((persona) => {
-        const label = normalizarTexto(formatearPersonaLabel(persona));
-        const dni = normalizarTexto(persona.dni);
-        const nombreCompleto = normalizarTexto(`${persona.nombre} ${persona.apellido}`);
-        return label === texto || dni === texto || nombreCompleto === texto;
-    });
-
-    if (coincidenciasExactas.length === 1) {
-        return coincidenciasExactas[0];
-    }
-
-    const coincidenciasParciales = personasCatalogo.filter((persona) => {
-        const label = normalizarTexto(formatearPersonaLabel(persona));
-        const dni = normalizarTexto(persona.dni);
-        const nombreCompleto = normalizarTexto(`${persona.nombre} ${persona.apellido}`);
-        return label.includes(texto) || dni.includes(texto) || nombreCompleto.includes(texto);
-    });
-
-    return coincidenciasParciales.length === 1 ? coincidenciasParciales[0] : null;
-}
-
-function actualizarPersonaSeleccionadaPaciente() {
-    const inputPersona = document.getElementById('persona_paciente');
-    const hiddenPersona = document.getElementById('persona_paciente_id');
-    if (!inputPersona || !hiddenPersona) return;
-
-    const persona = buscarPersonaEnCatalogo(inputPersona.value);
-    hiddenPersona.value = persona ? persona.id : '';
-}
-
-async function cargarSelectsPacientes() {
+async function cargarPatologiasSelect() {
     try {
-        const [resPersonas, resPatologias] = await Promise.all([
-            fetch(window.buildApiUrl('/api/personas')),
-            fetch(window.buildApiUrl('/api/patologias'))
-        ]);
-
-        personasCatalogo = await resPersonas.json();
+        const resPatologias = await fetch(window.buildApiUrl('/api/patologias'));
+        if (!resPatologias.ok) return;
         const patologias = await resPatologias.json();
-
-        const listaPersonas = document.getElementById('listaPersonasPaciente');
         const selectPatologia = document.getElementById('patologia_paciente');
-
-        if (listaPersonas) {
-            listaPersonas.innerHTML = '';
-            personasCatalogo.forEach((persona) => {
-                const option = document.createElement('option');
-                option.value = formatearPersonaLabel(persona);
-                listaPersonas.appendChild(option);
-            });
-        }
-
-        if (selectPatologia) {
-            selectPatologia.innerHTML = '<option value="">Seleccionar patología</option>';
+        if (selectPatologia && Array.isArray(patologias)) {
+            selectPatologia.innerHTML = '<option value="">Sin especificar</option>';
             patologias.forEach((patologia) => {
-                selectPatologia.innerHTML += `<option value="${patologia.id}">${patologia.nombre}</option>`;
+                selectPatologia.innerHTML += `<option value="${patologia.id}">${escaparHTML(patologia.nombre)}</option>`;
             });
         }
     } catch (error) {
         console.error(error);
-        showAlert('error', 'No se pudieron cargar los catálogos de pacientes');
     }
 }
 
@@ -93,13 +33,11 @@ async function cargarPacientes() {
         const response = await fetch(API_URL);
         if (!response.ok) throw new Error('Error al obtener pacientes');
         const rows = await response.json();
-        pacientes = Array.isArray(rows)
-            ? rows.filter((paciente) => paciente.rol === 'paciente')
-            : [];
+        pacientes = Array.isArray(rows) ? rows : [];
         actualizarTablaPacientes();
     } catch (error) {
         console.error(error);
-        if (typeof showAlert === 'function') showAlert('error', 'No se pudieron cargar los pacientes');
+        if (typeof showAlert === 'function') showAlert('danger', 'No se pudieron cargar los pacientes');
     }
 }
 
@@ -107,18 +45,17 @@ async function guardarPaciente(event) {
     event.preventDefault();
 
     const idPaciente = document.getElementById('id_paciente').value;
-    const inputPersona = document.getElementById('persona_paciente');
-    const hiddenPersona = document.getElementById('persona_paciente_id');
-    const personaSeleccionada = buscarPersonaEnCatalogo(inputPersona?.value || '');
     const data = {
+        documento: document.getElementById('historia_clinica').value.trim(),
         historia_clinica: document.getElementById('historia_clinica').value.trim(),
-        id_persona: hiddenPersona?.value || personaSeleccionada?.id || '',
+        nombre_completo: document.getElementById('nombre_paciente').value.trim() || null,
         id_patologia: document.getElementById('patologia_paciente').value || null,
-        estado_ingreso: document.getElementById('estado_ingreso').value
+        obra_social: document.getElementById('obra_social_paciente').value.trim() || null,
+        telefono: document.getElementById('telefono_paciente').value.trim() || null,
     };
 
-    if (!data.historia_clinica || !data.id_persona) {
-        showAlert('error', 'Escribí una persona válida de la lista o creala primero desde Personas');
+    if (!data.documento) {
+        showAlert('danger', 'Ingresá el documento o número de historia clínica.');
         return;
     }
 
@@ -129,46 +66,36 @@ async function guardarPaciente(event) {
             body: JSON.stringify(data)
         });
 
+        const result = await response.json().catch(() => ({}));
         if (!response.ok) {
-            const result = await response.json();
-            throw new Error(result.error || 'Error al guardar paciente');
+            throw new Error(result.error || result.message || 'Error al guardar paciente');
         }
 
         showAlert('success', idPaciente ? 'Paciente actualizado correctamente' : 'Paciente guardado correctamente');
         closeModal('modalPaciente');
         limpiarFormularioPaciente();
-        await Promise.all([cargarSelectsPacientes(), cargarPacientes()]);
+        await cargarPacientes();
     } catch (error) {
         console.error(error);
-        showAlert('error', error.message || 'Problema al guardar en el servidor');
+        showAlert('danger', error.message || 'Problema al guardar en el servidor');
     }
 }
 
 function editPaciente(id) {
     const paciente = pacientes.find((item) => String(item.id) === String(id));
-    if (!paciente) {
-        return;
-    }
+    if (!paciente) return;
 
     document.getElementById('id_paciente').value = paciente.id;
-    document.getElementById('historia_clinica').value = paciente.historia_clinica || paciente.numero_afiliado || '';
-    const inputPersona = document.getElementById('persona_paciente');
-    const hiddenPersona = document.getElementById('persona_paciente_id');
-    if (inputPersona) {
-        inputPersona.value = paciente.nombre_completo ? `${paciente.nombre_completo} (DNI: ${paciente.documento || ''})` : '';
-    }
-    if (hiddenPersona) {
-        hiddenPersona.value = paciente.id_persona || '';
-    }
-    document.getElementById('estado_ingreso').value = paciente.estado === 'Ingresado' ? 'true' : 'false';
+    document.getElementById('historia_clinica').value = paciente.historia_clinica || paciente.documento || '';
+    document.getElementById('nombre_paciente').value = paciente.numero_afiliado || paciente.nombre_completo || '';
+    document.getElementById('obra_social_paciente').value = paciente.obra_social || '';
+    document.getElementById('telefono_paciente').value = paciente.telefono || '';
     document.getElementById('tituloModalPaciente').textContent = 'Editar Paciente';
     openModal('modalPaciente');
 }
 
 async function deletePaciente(id) {
-    if (!confirm('¿Eliminar este paciente?')) {
-        return;
-    }
+    if (!confirm('¿Eliminar este paciente?')) return;
 
     try {
         const response = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
@@ -177,7 +104,7 @@ async function deletePaciente(id) {
         cargarPacientes();
     } catch (error) {
         console.error(error);
-        showAlert('error', 'No se pudo eliminar el paciente');
+        showAlert('danger', 'No se pudo eliminar el paciente');
     }
 }
 
@@ -187,7 +114,7 @@ function actualizarTablaPacientes() {
     tbody.innerHTML = '';
 
     if (pacientes.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No hay pacientes registrados.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No hay pacientes registrados.</td></tr>';
         return;
     }
 
@@ -195,11 +122,10 @@ function actualizarTablaPacientes() {
         const row = tbody.insertRow();
         row.innerHTML = `
             <td>${escaparHTML(p.id)}</td>
-            <td>${escaparHTML(p.historia_clinica || p.numero_afiliado || '-')}</td>
+            <td>${escaparHTML(p.historia_clinica || p.documento || '-')}</td>
             <td>${escaparHTML(p.nombre_completo || '-')}</td>
-            <td>${escaparHTML(p.documento || '-')}</td>
-            <td>${escaparHTML(p.patologia || 'N/A')}</td>
-            <td>${escaparHTML(p.estado || 'N/A')}</td>
+            <td>${escaparHTML(p.patologia || p.obra_social || 'Sin especificar')}</td>
+            <td>${escaparHTML(p.telefono || '-')}</td>
             <td class="table-actions">
                 <button class="btn btn-secondary btn-small" onclick="editPaciente(${p.id})">Editar</button>
                 <button class="btn btn-danger btn-small" onclick="deletePaciente(${p.id})">Eliminar</button>
@@ -209,12 +135,9 @@ function actualizarTablaPacientes() {
 }
 
 function limpiarFormularioPaciente() {
-    document.getElementById('formPaciente').reset();
+    document.getElementById('formPaciente')?.reset();
     document.getElementById('id_paciente').value = '';
-    document.getElementById('persona_paciente_id').value = '';
     document.getElementById('tituloModalPaciente').textContent = 'Nuevo Paciente';
 }
-
-document.getElementById('persona_paciente')?.addEventListener('input', actualizarPersonaSeleccionadaPaciente);
 
 document.addEventListener('DOMContentLoaded', inicializarPacientes);

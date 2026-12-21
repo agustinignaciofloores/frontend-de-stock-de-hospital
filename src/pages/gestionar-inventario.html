@@ -3,39 +3,42 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestionar Inventario - Sistema Hospitalario</title>
+    <title>Gestionar Inventario - Stock Hospitalario</title>
     <link rel="stylesheet" href="../estilo.css">
 </head>
 <body class="admin-page">
     <div class="top-bar">
-        <h1> Sistema Hospitalario</h1>
+        <h1>Sistema de Stock Hospitalario</h1>
         <div class="user-info">
-            <span>Bienvenido, <strong>Administrador</strong></span>
+            <span>Bienvenido, <strong id="userName">Administrador</strong></span>
             <button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
         </div>
     </div>
 
     <aside class="sidebar">
-        <div class="sidebar-logo"> Hospital</div>
+        <div class="sidebar-logo">Stock Hospital</div>
         <ul class="sidebar-menu">
-            <li><a href="dashboard.html"> Dashboard</a></li>
-            <li><a href="gestionar-personas.html"> Personas</a></li>
-            <li><a href="gestionar-pacientes.html"> Pacientes</a></li>
-            <li><a href="gestionar-personal.html"> Personal</a></li>
-            <li><a href="gestionar-roles.html"> Roles</a></li>
-            <li><a href="gestionar-patologias.html"> Patologías</a></li>
-            <li><a href="gestionar-menus.html"> Menús</a></li>
-            <li><a href="gestionar-productos.html"> Productos</a></li>
-            <li><a href="gestionar-proveedores.html"> Proveedores</a></li>
-            <li><a href="gestionar-movimientos.html"> Movimientos</a></li>
-            <li><a href="gestionar-inventario.html" class="active"> Inventario</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="gestionar-inventario.html" class="active">Inventario</a></li>
+            <li><a href="gestionar-productos.html">Productos</a></li>
+            <li><a href="gestionar-proveedores.html">Proveedores</a></li>
+            <li><a href="gestionar-ingresos-almacen.html">Ingresos</a></li>
+            <li><a href="almacenero.html">Panel Almacén</a></li>
+            <li><a href="cocinero.html">Panel Cocina</a></li>
+            <li><a href="nutricionista.html">Panel Nutrición</a></li>
+            <li><a href="gestionar-menus.html">Menús</a></li>
+            <li><a href="gestionar-pacientes.html">Pacientes (Dietas)</a></li>
+            <li><a href="gestionar-usuarios.html">Usuarios</a></li>
+            <li><a href="gestionar-personal.html">Personal</a></li>
+            <li><a href="gestionar-personas.html">Personas</a></li>
+            <li><a href="gestionar-roles.html">Roles</a></li>
         </ul>
     </aside>
 
     <div class="main-content">
         <div class="page-header">
             <h1>Gestionar Inventario</h1>
-            <button class="btn btn-primary" onclick="if(typeof limpiarFormularioInventario === 'function') limpiarFormularioInventario(); openModal('modalInventario')">+ Nuevo Registro</button>
+            <button class="btn btn-primary" onclick="if(typeof limpiarFormularioInventario === 'function') limpiarFormularioInventario(); openModal('modalInventario')">+ Movimiento</button>
         </div>
 
         <div class="card">
@@ -51,9 +54,12 @@
                             <th>Categoría</th>
                             <th>Unidad</th>
                             <th>Lote</th>
-                            <th>Stock Actual</th>
-                            <th>Fecha Registro</th>
-                            <th>Personal Responsable</th>
+                            <th>Stock</th>
+                            <th>Costo U.</th>
+                            <th>Gasto total</th>
+                            <th>Proveedor</th>
+                            <th>Vencimiento</th>
+                            <th>Personal</th>
                             <th>Acciones</th>
                         </tr>
                     </thead>
@@ -64,7 +70,7 @@
 
         <div class="card">
             <div class="card-header">
-                <h2>⚠️ Alertas de Stock Bajo</h2>
+                <h2>Alertas de Stock Bajo</h2>
             </div>
             <div id="contenedorAlertas" style="padding: 15px;"></div>
         </div>
@@ -76,7 +82,7 @@
                 <h2 id="tituloModalInventario">Nuevo Movimiento de Inventario</h2>
                 <button class="modal-close" onclick="closeModal('modalInventario'); if(typeof limpiarFormularioInventario === 'function') limpiarFormularioInventario();">&times;</button>
             </div>
-            
+
             <form id="formInventario" onsubmit="guardarInventario(event)">
                 <input type="hidden" id="id_inventario" name="id_inventario">
 
@@ -98,11 +104,11 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label for="stock_inventario">Cantidad</label>
-                        <input type="number" id="stock_inventario" name="stock_inventario" required>
+                        <input type="number" id="stock_inventario" name="stock_inventario" min="1" step="1" required>
                     </div>
                     <div class="form-group">
                         <label for="precio_inventario">Precio Unitario ($)</label>
-                        <input type="number" id="precio_inventario" name="precio_inventario" min="0" step="0.01" placeholder="Opcional para salidas">
+                        <input type="number" id="precio_inventario" name="precio_inventario" min="0" step="0.01" placeholder="Requerido para ingresos">
                     </div>
                     <div class="form-group">
                         <label for="unidad_inventario">Unidad</label>
@@ -114,8 +120,8 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="personal_inventario">Responsable</label>
-                        <input type="text" id="personal_inventario" name="personal_inventario" list="listaResponsablesInventario" placeholder="Opcional">
+                        <label for="personal_inventario">ID Responsable (opcional)</label>
+                        <input type="text" id="personal_inventario" name="personal_inventario" list="listaResponsablesInventario" placeholder="Por defecto: usuario actual">
                         <datalist id="listaResponsablesInventario"></datalist>
                     </div>
                 </div>
@@ -129,11 +135,19 @@
                             <option value="carnes">Carnes</option>
                             <option value="pollo">Pollo</option>
                             <option value="aguas">Aguas</option>
+                            <option value="alimento">Alimento general</option>
+                            <option value="medicamento">Medicamento</option>
+                            <option value="material">Material</option>
+                            <option value="equipo">Equipo</option>
                         </select>
                     </div>
                     <div class="form-group">
                         <label for="lote_inventario">Lote</label>
                         <input type="text" id="lote_inventario" name="lote_inventario" placeholder="Ej: L-2026-07-01">
+                    </div>
+                    <div class="form-group">
+                        <label for="vencimiento_inventario">Vencimiento</label>
+                        <input type="date" id="vencimiento_inventario" name="vencimiento_inventario">
                     </div>
                 </div>
 

@@ -3,58 +3,92 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Admin - Sistema Hospitalario</title>
+    <title>Dashboard Admin - Stock Hospitalario</title>
     <link rel="stylesheet" href="../estilo.css">
 </head>
 <body class="admin-page">
     <div class="top-bar">
-        <h1> Sistema Hospitalario</h1>
+        <h1>Sistema de Stock Hospitalario</h1>
         <div class="user-info">
-            <span>Bienvenido, <strong>Administrador</strong></span>
+            <span>Bienvenido, <strong id="userName">Administrador</strong></span>
             <button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
         </div>
     </div>
 
     <aside class="sidebar">
-        <div class="sidebar-logo"> Hospital</div>
+        <div class="sidebar-logo">Stock Hospital</div>
         <ul class="sidebar-menu">
-            <li><a href="#" onclick="showSection('dashboard', this)" class="active"> Dashboard</a></li>
-            <li><a href="#" onclick="showSection('personas', this)"> Personas</a></li>
-            <li><a href="#" onclick="showSection('pacientes', this)"> Pacientes</a></li>
-            <li><a href="#" onclick="showSection('personal', this)"> Personal</a></li>
-            </ul>
+            <li><a href="dashboard.html" class="active">Dashboard</a></li>
+            <li><a href="gestionar-inventario.html">Inventario</a></li>
+            <li><a href="gestionar-productos.html">Productos</a></li>
+            <li><a href="gestionar-proveedores.html">Proveedores</a></li>
+            <li><a href="gestionar-ingresos-almacen.html">Ingresos</a></li>
+            <li><a href="almacenero.html">Panel Almacén</a></li>
+            <li><a href="cocinero.html">Panel Cocina</a></li>
+            <li><a href="nutricionista.html">Panel Nutrición</a></li>
+            <li><a href="gestionar-menus.html">Menús</a></li>
+            <li><a href="gestionar-pacientes.html">Pacientes (Dietas)</a></li>
+            <li><a href="gestionar-usuarios.html">Usuarios</a></li>
+            <li><a href="gestionar-personal.html">Personal</a></li>
+            <li><a href="gestionar-personas.html">Personas</a></li>
+            <li><a href="gestionar-roles.html">Roles</a></li>
+        </ul>
     </aside>
 
-    <div class="main-content">
-        <div id="dashboard" class="section-content">
-            <div class="page-header"><h1>Panel de Control Administrativo</h1></div>
-            <div class="dashboard-grid">
-                <div class="stat-card"><h3>Total Pacientes</h3><div class="number" id="total-pacientes">0</div></div>
-                <div class="stat-card"><h3>Personal Activo</h3><div class="number" id="total-personal">0</div></div>
-                <div class="stat-card"><h3>Stock Total</h3><div class="number" id="total-stock">0</div></div>
-                <div class="stat-card"><h3>Camas Ocupadas</h3><div class="number" id="camas-ocupadas">0</div></div>
+    <main class="main-content">
+        <div class="page-header">
+            <h1>Panel de Control — Stock Hospitalario</h1>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="stat-card"><h3>Total Productos</h3><div class="number" id="kpi-total-productos">0</div></div>
+            <div class="stat-card"><h3>Stock Total</h3><div class="number" id="kpi-stock-total">0</div></div>
+            <div class="stat-card"><h3>Bajo Mínimo</h3><div class="number" id="kpi-bajo-minimo" style="color: #c53030;">0</div></div>
+            <div class="stat-card"><h3>Requisiciones Pendientes</h3><div class="number" id="kpi-req-pendientes">0</div></div>
+            <div class="stat-card"><h3>Valor del Stock</h3><div class="number" id="kpi-valor-stock">$ 0.00</div></div>
+            <div class="stat-card"><h3>Gasto del Mes</h3><div class="number" id="kpi-gasto-mes">$ 0.00</div></div>
+            <div class="stat-card"><h3>Personal Activo</h3><div class="number" id="kpi-personal-activo">0</div></div>
+            <div class="stat-card"><h3>Movimientos Mes</h3><div class="number" id="kpi-movimientos-mes">0</div></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>Productos con Stock Crítico</h2>
+                <a class="btn btn-secondary btn-small" href="gestionar-inventario.html">Ver inventario</a>
             </div>
-            <div class="card">
-                <div class="card-header"><h2>Información del Sistema</h2></div>
-                <div class="card-body">
-                    <p><strong>Versión:</strong> 1.0.0 | <strong>Estado:</strong> <span style="color: green;">✓ En línea</span></p>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Stock Actual</th>
+                                <th>Stock Mínimo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaStockCriticoDashboard">
+                            <tr><td colspan="3">Cargando...</td></tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
-        
-        <div id="personas" class="section-content" style="display:none;"><div class="card"><h2>Gestión de Personas</h2></div></div>
-    </div>
+
+        <div class="card" style="margin-top: 16px;">
+            <div class="card-header"><h2>Accesos por Área</h2></div>
+            <div class="card-body" style="display:flex;flex-wrap:wrap;gap:10px;">
+                <a class="btn btn-primary" href="almacenero.html">Almacén y Requisiciones</a>
+                <a class="btn btn-secondary" href="cocinero.html">Cocina y Stock Cocina</a>
+                <a class="btn btn-secondary" href="nutricionista.html">Nutrición y Recetas</a>
+                <a class="btn btn-secondary" href="gestionar-ingresos-almacen.html">Registrar Ingreso</a>
+                <a class="btn btn-secondary" href="gestionar-proveedores.html">Proveedores</a>
+                <a class="btn btn-secondary" href="gestionar-usuarios.html">Usuarios y Roles</a>
+            </div>
+        </div>
+    </main>
 
     <script src="../api/config.js"></script>
     <script src="../utils/utils.js"></script>
     <script src="dashboard.js"></script>
-    <script>
-        function showSection(sectionId, element) {
-            document.querySelectorAll('.section-content').forEach(el => el.style.display = 'none');
-            document.getElementById(sectionId).style.display = 'block';
-            document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active'));
-            if (element) element.classList.add('active');
-        }
-    </script>
 </body>
 </html>

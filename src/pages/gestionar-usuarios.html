@@ -3,85 +3,62 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel de Administración - Sistema Hospitalario</title>
+    <title>Gestionar Usuarios - Stock Hospitalario</title>
     <link rel="stylesheet" href="../estilo.css">
 </head>
 <body class="admin-page">
     <div class="top-bar">
-        <h1> Sistema Hospitalario</h1>
+        <h1>Sistema de Stock Hospitalario</h1>
         <div class="user-info">
-            <span>Bienvenido, <strong>Administrador</strong></span>
+            <span>Bienvenido, <strong id="userName">Administrador</strong></span>
             <button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
         </div>
     </div>
 
     <aside class="sidebar">
-        <div class="sidebar-logo"> Hospital</div>
+        <div class="sidebar-logo">Stock Hospital</div>
         <ul class="sidebar-menu">
-            <li><a href="#" onclick="showSectionUsuarios('usuarios')" id="menu-usuarios" class="active"> Usuarios</a></li>
-            <li><a href="#" onclick="showSectionUsuarios('personas')"> Personas</a></li>
-            <li><a href="#" onclick="showSectionUsuarios('personal')"> Personal</a></li>
-            <li><a href="#" onclick="showSectionUsuarios('roles')"> Roles</a></li>
-            <li><a href="#" onclick="showSectionUsuarios('pacientes')"> Pacientes</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="gestionar-inventario.html">Inventario</a></li>
+            <li><a href="gestionar-productos.html">Productos</a></li>
+            <li><a href="gestionar-proveedores.html">Proveedores</a></li>
+            <li><a href="gestionar-ingresos-almacen.html">Ingresos</a></li>
+            <li><a href="almacenero.html">Panel Almacén</a></li>
+            <li><a href="cocinero.html">Panel Cocina</a></li>
+            <li><a href="nutricionista.html">Panel Nutrición</a></li>
+            <li><a href="gestionar-menus.html">Menús</a></li>
+            <li><a href="gestionar-pacientes.html">Pacientes (Dietas)</a></li>
+            <li><a href="gestionar-usuarios.html" class="active">Usuarios</a></li>
+            <li><a href="gestionar-personal.html">Personal</a></li>
+            <li><a href="gestionar-personas.html">Personas</a></li>
+            <li><a href="gestionar-roles.html">Roles</a></li>
         </ul>
     </aside>
 
     <div class="main-content">
         <div class="page-header">
             <h1 id="section-title">Gestionar Usuarios</h1>
+            <button class="btn btn-primary" onclick="abrirModalNuevoUsuario()">+ Nuevo Usuario</button>
         </div>
 
-        <div id="usuarios" class="section-content">
-            <div style="display: flex; justify-content: flex-end; margin-bottom: 15px;">
-                <button class="btn btn-primary" onclick="abrirModalNuevoUsuario()">+ Nuevo Usuario</button>
+        <div class="card">
+            <div class="card-header">
+                <h2>Lista de Usuarios</h2>
             </div>
-            <div class="card">
-                <div class="card-header">
-                    <h2>Lista de Usuarios</h2>
-                </div>
-                <div class="table-responsive">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Usuario</th>
-                                <th>Personal</th>
-                                <th>Rol</th>
-                                <th>Estado</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tablaUsuarios"></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <div id="personas" class="section-content" style="display: none;">
-            <div class="card">
-                <div class="card-header"><h2>Lista de Personas</h2></div>
-                <div class="card-body"><p>Contenido de personas en desarrollo...</p></div>
-            </div>
-        </div>
-
-        <div id="personal" class="section-content" style="display: none;">
-            <div class="card">
-                <div class="card-header"><h2>Lista de Personal Médico / Administrativo</h2></div>
-                <div class="card-body"><p>Contenido de personal en desarrollo...</p></div>
-            </div>
-        </div>
-
-        <div id="roles" class="section-content" style="display: none;">
-            <div class="card">
-                <div class="card-header"><h2>Gestión de Roles y Permisos</h2></div>
-                <div class="card-body"><p>Contenido de roles en desarrollo...</p></div>
-            </div>
-        </div>
-
-        <div id="pacientes" class="section-content" style="display: none;">
-            <div class="card">
-                <div class="card-header"><h2>Control de Pacientes Internados</h2></div>
-                <div class="card-body"><p>Contenido de pacientes en desarrollo...</p></div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Usuario</th>
+                            <th>Personal</th>
+                            <th>Rol</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaUsuarios"></tbody>
+                </table>
             </div>
         </div>
     </div>

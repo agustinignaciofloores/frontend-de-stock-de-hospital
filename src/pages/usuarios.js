@@ -216,39 +216,6 @@ function editarUsuario(idUsuario) {
     openModal('modalUsuario');
 }
 
-function showSectionUsuarios(sectionId) {
-    document.querySelectorAll('.section-content').forEach((section) => {
-        section.style.display = 'none';
-    });
-
-    document.querySelectorAll('.sidebar-menu a').forEach((link) => {
-        link.classList.remove('active');
-    });
-
-    const titleMap = {
-        usuarios: 'Gestionar Usuarios',
-        personas: 'Gestionar Personas',
-        personal: 'Gestionar Personal',
-        roles: 'Gestionar Roles',
-        pacientes: 'Gestionar Pacientes'
-    };
-
-    const section = document.getElementById(sectionId);
-    if (section) {
-        section.style.display = 'block';
-    }
-
-    const sectionTitle = document.getElementById('section-title');
-    if (sectionTitle && titleMap[sectionId]) {
-        sectionTitle.textContent = titleMap[sectionId];
-    }
-
-    const currentLink = document.querySelector(`.sidebar-menu a[onclick="showSectionUsuarios('${sectionId}')"]`);
-    if (currentLink) {
-        currentLink.classList.add('active');
-    }
-}
-
 async function eliminarUsuario(idUsuario) {
     if (!confirm('¿Querés eliminar este usuario?')) {
         return;
@@ -298,4 +265,3 @@ window.cerrarModalUsuario = cerrarModalUsuario;
 window.guardarUsuario = guardarUsuario;
 window.editarUsuario = editarUsuario;
 window.eliminarUsuario = eliminarUsuario;
-window.showSectionUsuarios = showSectionUsuarios;

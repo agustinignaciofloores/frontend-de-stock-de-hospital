@@ -283,15 +283,18 @@ document.addEventListener("DOMContentLoaded", () => {
                         let destino = "index.html";
 
                         if (rol === "admin" || rol === "administrador") {
-                            destino = "dashboard.html"; 
+                            destino = "dashboard.html";
                         } else if (rol === "almacenero") {
-                            destino = "almacenero.html"; 
+                            destino = "almacenero.html";
                         } else if (rol === "cocinero") {
-                            destino = "cocinero.html"; 
+                            destino = "cocinero.html";
                         } else if (rol === "nutricionista") {
                             destino = "nutricionista.html";
                         } else {
-                            destino = "dashboard.html";
+                            showAlert("danger", `El rol "${rolOriginal}" no está habilitado en este sistema.`);
+                            localStorage.removeItem("token");
+                            localStorage.removeItem("usuarioLogueado");
+                            return;
                         }
 
                         window.location.replace(destino);
@@ -308,16 +311,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // === 3. INICIALIZADOR DE TABLAS ACTIVAS DE MÓDULOS ===
-    // Ejecuta de forma segura la función de actualización de la tabla del módulo en la vista que se encuentre.
     if (typeof actualizarTablaPersonas === 'function') actualizarTablaPersonas();
     if (typeof actualizarTablaPersonal === 'function') actualizarTablaPersonal();
-    if (typeof actualizarTablaPatologias === 'function') actualizarTablaPatologias();
     if (typeof actualizarTablaPacientes === 'function') actualizarTablaPacientes();
-    if (typeof actualizarTablaMovimientos === 'function') actualizarTablaMovimientos();
     if (typeof actualizarTablaMenus === 'function') actualizarTablaMenus();
     if (typeof actualizarTablaInventario === 'function') actualizarTablaInventario();
     if (typeof actualizarTablaIngresos === 'function') actualizarTablaIngresos();
-    if (typeof actualizarTablaHabitaciones === 'function') actualizarTablaHabitaciones();
 });
 
 console.log('Script utils.js cargado e inicializado correctamente.');

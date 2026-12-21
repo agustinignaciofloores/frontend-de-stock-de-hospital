@@ -3,38 +3,41 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestionar Pacientes - Sistema Hospitalario</title>
+    <title>Pacientes (Dietas) - Stock Hospitalario</title>
     <link rel="stylesheet" href="../estilo.css">
 </head>
 <body class="admin-page">
     <div class="top-bar">
-        <h1> Sistema Hospitalario</h1>
+        <h1>Sistema de Stock Hospitalario</h1>
         <div class="user-info">
-            <span>Bienvenido, <strong>Administrador</strong></span>
+            <span>Bienvenido, <strong id="userName">Administrador</strong></span>
             <button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
         </div>
     </div>
 
     <aside class="sidebar">
-        <div class="sidebar-logo"> Hospital</div>
+        <div class="sidebar-logo">Stock Hospital</div>
         <ul class="sidebar-menu">
-            <li><a href="dashboard.html"> Dashboard</a></li>
-            <li><a href="gestionar-personas.html"> Personas</a></li>
-            <li><a href="gestionar-pacientes.html" class="active"> Pacientes</a></li>
-            <li><a href="gestionar-personal.html"> Personal</a></li>
-            <li><a href="gestionar-roles.html"> Roles</a></li>
-            <li><a href="gestionar-patologias.html"> Patologías</a></li>
-            <li><a href="gestionar-menus.html"> Menús</a></li>
-            <li><a href="gestionar-productos.html"> Productos</a></li>
-            <li><a href="gestionar-proveedores.html"> Proveedores</a></li>
-            <li><a href="gestionar-movimientos.html"> Movimientos</a></li>
-            <li><a href="gestionar-inventario.html"> Inventario</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="gestionar-inventario.html">Inventario</a></li>
+            <li><a href="gestionar-productos.html">Productos</a></li>
+            <li><a href="gestionar-proveedores.html">Proveedores</a></li>
+            <li><a href="gestionar-ingresos-almacen.html">Ingresos</a></li>
+            <li><a href="almacenero.html">Panel Almacén</a></li>
+            <li><a href="cocinero.html">Panel Cocina</a></li>
+            <li><a href="nutricionista.html">Panel Nutrición</a></li>
+            <li><a href="gestionar-menus.html">Menús</a></li>
+            <li><a href="gestionar-pacientes.html" class="active">Pacientes (Dietas)</a></li>
+            <li><a href="gestionar-usuarios.html">Usuarios</a></li>
+            <li><a href="gestionar-personal.html">Personal</a></li>
+            <li><a href="gestionar-personas.html">Personas</a></li>
+            <li><a href="gestionar-roles.html">Roles</a></li>
         </ul>
     </aside>
 
     <div class="main-content">
         <div class="page-header">
-            <h1>Gestionar Pacientes</h1>
+            <h1>Pacientes (Padrón para Dietas)</h1>
             <button class="btn btn-primary" onclick="if(typeof limpiarFormularioPaciente === 'function') limpiarFormularioPaciente(); openModal('modalPaciente')">+ Nuevo Paciente</button>
         </div>
 
@@ -42,21 +45,23 @@
             <div class="card-header">
                 <h2>Lista de Pacientes</h2>
             </div>
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Historia Clínica</th>
-                            <th>Nombre Completo</th>
-                            <th>DNI</th>
-                            <th>Patología</th>
-                            <th>Estado</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tablaPacientes"></tbody>
-                </table>
+            <div class="card-body">
+                <p style="margin-bottom:12px;opacity:0.8;">Registro utilizado por Nutrición y Cocina para asignar menús y dietas. No requiere cuenta de usuario para iniciar sesión.</p>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Documento / HC</th>
+                                <th>Nombre / Referencia</th>
+                                <th>Patología / Obra Social</th>
+                                <th>Teléfono</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaPacientes"></tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
@@ -72,31 +77,31 @@
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="historia_clinica">Historia Clínica</label>
+                        <label for="historia_clinica">Documento / Historia Clínica</label>
                         <input type="text" id="historia_clinica" name="historia_clinica" required>
                     </div>
                     <div class="form-group">
-                        <label for="persona_paciente">Persona</label>
-                        <input type="text" id="persona_paciente" name="persona_paciente" list="listaPersonasPaciente" autocomplete="off" placeholder="Escribí nombre, apellido o DNI" required>
-                        <input type="hidden" id="persona_paciente_id" name="persona_paciente_id">
-                        <datalist id="listaPersonasPaciente"></datalist>
+                        <label for="nombre_paciente">Nombre o Referencia</label>
+                        <input type="text" id="nombre_paciente" name="nombre_paciente" placeholder="Ej: Juan Pérez - Cama 4">
                     </div>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="patologia_paciente">Patología</label>
+                        <label for="patologia_paciente">Patología (opcional)</label>
                         <select id="patologia_paciente" name="patologia_paciente">
-                            <option value="">Seleccionar patología</option>
+                            <option value="">Sin especificar</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="estado_ingreso">Estado de Ingreso</label>
-                        <select id="estado_ingreso" name="estado_ingreso" required>
-                            <option value="true">Ingresado</option>
-                            <option value="false">Alta</option>
-                        </select>
+                        <label for="obra_social_paciente">Obra Social / Observación</label>
+                        <input type="text" id="obra_social_paciente" name="obra_social_paciente">
                     </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="telefono_paciente">Teléfono (opcional)</label>
+                    <input type="text" id="telefono_paciente" name="telefono_paciente">
                 </div>
 
                 <div class="form-actions">
